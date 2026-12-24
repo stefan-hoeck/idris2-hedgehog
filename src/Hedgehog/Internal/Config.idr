@@ -1,5 +1,7 @@
 module Hedgehog.Internal.Config
 
+import Hedgehog.Internal.Options
+
 import Derive.Prelude
 import System
 
@@ -43,18 +45,7 @@ resolveVerbosity : HasConfig m => Applicative m => Maybe Verbosity -> m Verbosit
 resolveVerbosity = maybe detectVerbosity pure
 
 lookupBool : HasIO io => String -> io (Maybe Bool)
-lookupBool key =
-  getEnv key >>=
-    \case
-      Just "0"     => pure $ Just False
-      Just "no"    => pure $ Just False
-      Just "false" => pure $ Just False
-
-      Just "1"     => pure $ Just True
-      Just "yes"   => pure $ Just True
-      Just "true"  => pure $ Just True
-
-      _            => pure Nothing
+lookupBool key = map (>>= parseBool) $ getEnv key
 
 ||| Reads the global configuration from environment variables
 export
