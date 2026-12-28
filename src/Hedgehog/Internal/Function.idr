@@ -390,7 +390,7 @@ shrinkFn : (b -> Inf (Colist b)) -> a :-> b -> Colist $ a :-> b
 shrinkFn shr (FUnit a)  = FUnit <$> shr a
 shrinkFn _   FNil       = []
 shrinkFn shr (FPair f)  =
-  shrinkFn (delay . assert_total (shrinkFn shr)) f <&>
+  shrinkFn (\x => assert_total (shrinkFn shr) x) f <&>
     \case FNil => FNil; a => FPair a
 shrinkFn shr (FSum a b) =
   map (\case FSum FNil FNil => FNil; x => x) $
